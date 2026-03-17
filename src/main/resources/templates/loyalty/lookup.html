@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Điểm Tích Lũy - Tài Khoản Của Bạn</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+    <style>
+        .loyalty-page {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .loyalty-hero {
+            background: linear-gradient(135deg, #ffd400 0%, #ffb800 100%);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(255, 212, 0, 0.3);
+        }
+
+        .loyalty-hero .hero-icon {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .loyalty-hero h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .loyalty-hero p {
+            color: #333;
+            font-size: 15px;
+        }
+
+        .account-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+
+        .account-greeting {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .points-display {
+            background: linear-gradient(135deg, #1a1a1a, #333);
+            border-radius: 16px;
+            padding: 35px 20px;
+            margin: 25px 0;
+            color: #fff;
+            text-align: center;
+        }
+
+        .points-number {
+            font-size: 72px;
+            font-weight: 900;
+            color: #ffd400;
+            line-height: 1;
+        }
+
+        .points-label {
+            font-size: 16px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .account-info {
+            background: #f8f8f8;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #888;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffd400, #ffb800);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 212, 0, 0.4);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 212, 0, 0.5);
+            text-decoration: none;
+            color: #1a1a1a;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .policy-section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-top: 20px;
+        }
+
+        .policy-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .policy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .policy-item {
+            background: #f8f8f8;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .policy-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .policy-value {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .policy-desc {
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <section layout:fragment="content">
+        <div class="loyalty-page">
+            <!-- Hero Banner -->
+            <div class="loyalty-hero">
+                <span class="hero-icon">⭐</span>
+                <h1>Điểm Tích Lũy Của Bạn</h1>
+                <p>Theo dõi và quy đổi điểm tích lũy từ mỗi lần mua sắm</p>
+            </div>
+
+            <!-- Account Info & Points Display -->
+            <div class="account-card" th:if="${user != null}">
+                <div class="account-greeting">
+                    Xin chào, <strong th:text="${user.username}"></strong>!
+                </div>
+
+                <div class="points-display">
+                    <div class="points-number" th:text="${currentPoints}">0</div>
+                    <div class="points-label">ĐIỂM TÍCH LŨY</div>
+                </div>
+
+                <div class="account-info">
+                    <div class="info-row">
+                        <span class="info-label">👤 Tài khoản</span>
+                        <span class="info-value" th:text="${user.username}"></span>
+                    </div>
+                    <div class="info-row" th:if="${user.email != null}">
+                        <span class="info-label">📧 Email</span>
+                        <span class="info-value" th:text="${user.email}"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">💡 Tương đương</span>
+                        <span class="info-value" th:if="${currentPoints >= 1000}">
+                            <span th:text="${currentPoints / 1000}">0</span> Voucher (100.000₫/Cái)
+                        </span>
+                        <span class="info-value" th:if="${currentPoints < 1000}">
+                            Còn <span th:text="${1000 - currentPoints}">1000</span> điểm nữa
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <a th:href="@{/rewards}" class="btn-action">
+                    🎁 Đổi Voucher Ngay
+                </a>
+                <a th:href="@{/products}" class="btn-action btn-secondary">
+                    🛍️ Tiếp Tục Mua Sắm
+                </a>
+            </div>
+
+            <!-- Policy Section -->
+            <div class="policy-section">
+                <div class="policy-title">📋 Chính Sách Tích Điểm</div>
+                <div class="policy-grid">
+                    <div class="policy-item">
+                        <div class="policy-icon">💰</div>
+                        <div class="policy-value">10.000₫</div>
+                        <div class="policy-desc">= 1 điểm tích lũy</div>
+                    </div>
+                    <div class="policy-item">
+                        <div class="policy-icon">🎯</div>
+                        <div class="policy-value">1000 điểm</div>
+                        <div class="policy-desc">= 1 voucher 100K</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

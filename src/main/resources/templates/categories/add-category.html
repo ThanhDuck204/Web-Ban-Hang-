@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Thêm Danh Mục Mới</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+</head>
+
+<body>
+
+    <section layout:fragment="content">
+        <div class="container-tgdd">
+            <!-- Header -->
+            <div class="header-section">
+                <h1>Thêm Danh Mục Mới</h1>
+                <a th:href="@{/categories}" class="btn-add-new">← Quay lại danh sách</a>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <h1>Thông Tin Danh Mục</h1>
+
+                <form th:action="@{/categories/add}" th:object="${category}" method="post">
+
+                    <!-- Category Name -->
+                    <div class="form-group">
+                        <label for="name" class="required">Tên Danh Mục</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control-tgdd"
+                            placeholder="VD: Điện thoại, Laptop, Phụ kiện..." required>
+                        <div class="error-message" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            ✓ Thêm Danh Mục
+                        </button>
+                        <a th:href="@{/categories}" class="btn-cancel">
+                            Hủy Bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

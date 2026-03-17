@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Thêm Sản Phẩm Mới</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+</head>
+
+<body>
+
+    <section layout:fragment="content">
+        <div class="container-tgdd">
+            <!-- Header -->
+            <div class="header-section">
+                <h1>Thêm Sản Phẩm Mới</h1>
+                <a th:href="@{/products}" class="btn-add-new">← Quay lại danh sách</a>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <h1>Thông Tin Sản Phẩm</h1>
+
+                <form th:action="@{/products/add}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label for="name" class="required">Tên Sản Phẩm</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control-tgdd"
+                            placeholder="VD: iPhone 16 Pro Max 256GB" required>
+                        <div class="error-message" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="form-group">
+                        <label for="price" class="required">Giá Bán (VNĐ)</label>
+                        <input type="number" id="price" step="1000" th:field="*{price}" class="form-control-tgdd"
+                            placeholder="VD: 29990000" required>
+                        <div class="error-message" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </div>
+
+                    <!-- Discount Percentage -->
+                    <div class="form-group">
+                        <label for="discount">Giảm Giá (%)</label>
+                        <input type="number" id="discount" th:field="*{discount}" class="form-control-tgdd" min="0"
+                            max="100" placeholder="VD: 15, 30, 50 (để trống nếu không sale)">
+                        <small style="color: #666; font-size: 12px;">Nhập % giảm giá từ 0-100. Bỏ trống nếu sản phẩm
+                            không khuyến mãi.</small>
+                    </div>
+
+                    <!-- Số lượng khuyến mãi -->
+                    <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                        <div>
+                            <label for="promoStock"
+                                style="display:block; font-weight:600; margin-bottom:6px; color:#d12c1f;">🔥 Số lượng KM
+                                còn lại</label>
+                            <input type="number" id="promoStock" th:field="*{promoStock}" class="form-control-tgdd"
+                                min="0" placeholder="VD: 3 (còn 3 suất KM)">
+                            <small style="color:#888; font-size:12px;">Số suất KM còn lại. User không được mua vượt quá
+                                số này.</small>
+                        </div>
+                        <div>
+                            <label for="promoTotal"
+                                style="display:block; font-weight:600; margin-bottom:6px; color:#333;">📊 Tổng số lượng
+                                KM</label>
+                            <input type="number" id="promoTotal" th:field="*{promoTotal}" class="form-control-tgdd"
+                                min="0" placeholder="VD: 15 (tổng 15 suất)">
+                            <small style="color:#888; font-size:12px;">Tổng số suất khuyến mãi ban đầu (hiển thị
+                                X/Y).</small>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label for="category" class="required">Danh Mục</label>
+                        <select id="category" th:field="*{category}" class="select-tgdd" required>
+                            <option value="">-- Chọn Danh Mục --</option>
+                            <option th:each="category : ${categories}" th:value="${category.id}"
+                                th:text="${category.name}">
+                            </option>
+                        </select>
+                        <div class="error-message" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="required">Mô Tả Sản Phẩm</label>
+                        <textarea id="description" th:field="*{description}" class="form-control-tgdd"
+                            placeholder="Nhập mô tả chi tiết về sản phẩm..." rows="5" required></textarea>
+                        <div class="error-message" th:if="${#fields.hasErrors('description')}"
+                            th:errors="*{description}"></div>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label for="imageFile">Hình Ảnh Sản Phẩm</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="imageFile" name="imageFile" accept="image/*"
+                                onchange="previewImage(this)">
+                            <label for="imageFile" class="file-input-label">
+                                Chọn hình ảnh sản phẩm (JPG, PNG)
+                            </label>
+                        </div>
+                        <div id="imagePreview" class="image-preview" style="display: none;">
+                            <img id="preview" src="" alt="Preview">
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            ✓ Thêm Sản Phẩm
+                        </button>
+                        <a th:href="@{/products}" class="btn-cancel">
+                            Hủy Bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('preview');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+
+</body>
+
+</html>

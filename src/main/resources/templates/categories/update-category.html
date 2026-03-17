@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Cập Nhật Danh Mục</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+</head>
+
+<body>
+
+    <section layout:fragment="content">
+        <div class="container-tgdd">
+            <!-- Header -->
+            <div class="header-section">
+                <h1>Cập Nhật Danh Mục</h1>
+                <a th:href="@{/categories}" class="btn-add-new">← Quay lại danh sách</a>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container">
+                <h1>Chỉnh Sửa Danh Mục</h1>
+
+                <form th:action="@{/categories/update/{id}(id=${category.id})}" th:object="${category}" method="post">
+
+                    <!-- Category ID (Display only) -->
+                    <div class="form-group">
+                        <label>Mã Danh Mục</label>
+                        <input type="text" th:value="'#' + ${category.id}" class="form-control-tgdd" disabled>
+                    </div>
+
+                    <!-- Category Name -->
+                    <div class="form-group">
+                        <label for="name" class="required">Tên Danh Mục</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control-tgdd" required>
+                        <div class="error-message" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            ✓ Lưu Thay Đổi
+                        </button>
+                        <a th:href="@{/categories}" class="btn-cancel">
+                            Hủy Bỏ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

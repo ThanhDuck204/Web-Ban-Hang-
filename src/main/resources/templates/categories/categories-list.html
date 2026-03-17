@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Danh Mục Sản Phẩm</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+</head>
+
+<body>
+
+    <section layout:fragment="content">
+        <div class="container-tgdd">
+            <!-- Header -->
+            <div class="header-section">
+                <h1>Quản Lý Danh Mục</h1>
+                <a th:href="@{/categories/add}" class="btn-add-new">+ Thêm Danh Mục Mới</a>
+            </div>
+
+            <!-- Table Container -->
+            <div class="table-container">
+                <table class="table-tgdd">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Mã</th>
+                            <th>Tên Danh Mục</th>
+                            <th style="width: 200px; text-align: center;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="category : ${categories}">
+                            <td th:text="'#' + ${category.id}">#ID</td>
+                            <td>
+                                <strong th:text="${category.name}">Tên danh mục</strong>
+                            </td>
+                            <td style="text-align: center;">
+                                <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="btn-table-edit">
+                                    ✏ Sửa
+                                </a>
+                                <a th:href="@{/categories/delete/{id}(id=${category.id})}" class="btn-table-delete"
+                                    onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này?')">
+                                    🗑 Xóa
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="3" style="text-align: center; padding: 40px; color: #999;">
+                                <div style="font-size: 48px; margin-bottom: 10px;">📋</div>
+                                <p style="font-size: 16px;">Chưa có danh mục nào</p>
+                                <p style="font-size: 14px;">Hãy thêm danh mục đầu tiên!</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

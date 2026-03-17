@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Sản Phẩm - Thế Giới Di Động</title>
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --tgdd-yellow: #ffd400;
+            --tgdd-dark: #1a1a1a;
+            --tgdd-red: #d12c1f;
+            /* đỏ TGDD */
+            --tgdd-header: #c92b27;
+            /* đỏ header TGDD thực tế */
+            --tgdd-orange: #ff6600;
+            --tgdd-blue: #2f80ed;
+            --tgdd-green: #27ae60;
+            --tgdd-gray-bg: #f0f0f0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--tgdd-gray-bg);
+            color: #111;
+            line-height: 1.5;
+            padding-top: 0;
+        }
+
+        /* ===== HEADER ===== */
+        .tgdd-header {
+            background: var(--tgdd-header);
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            box-shadow: 0 3px 12px rgba(180, 0, 0, 0.3);
+        }
+
+        .tgdd-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .logo-circle {
+            background: #fff;
+            color: var(--tgdd-header);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-text {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Search */
+        .search-wrapper {
+            flex: 1;
+            max-width: 580px;
+        }
+
+        .tgdd-search {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .tgdd-search input {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        .tgdd-search button {
+            background: var(--tgdd-orange);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .tgdd-search button:hover {
+            background: #e55c00;
+        }
+
+        /* Header actions */
+        .header-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #fff;
+            border-radius: 8px;
+            transition: background .2s;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .header-action-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .header-action-btn .bi {
+            font-size: 22px;
+            color: #fff;
+        }
+
+        .header-action-btn span {
+            color: #fff;
+        }
+
+        /* Dropdown toggle button - ensure always visible */
+        .header-action-btn.dropdown-toggle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #fff;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            transition: background .2s;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .header-action-btn.dropdown-toggle:hover,
+        .header-action-btn.dropdown-toggle:focus,
+        .header-action-btn.dropdown-toggle:active,
+        .header-action-btn.dropdown-toggle.show {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            box-shadow: none;
+            outline: none;
+            border: none;
+        }
+
+        /* Dropdown Menu Styling - Escape sticky header stacking context */
+        .header-actions {
+            position: relative;
+            z-index: 10000;
+        }
+
+        .header-actions .dropdown {
+            position: relative;
+            z-index: 10000;
+        }
+
+        .header-actions .dropdown-menu {
+            z-index: 10001 !important;
+            position: absolute !important;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-actions .dropdown-item {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .header-actions .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        .header-actions .dropdown-header {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: var(--tgdd-yellow);
+            color: #000;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== NAV BAR ===== */
+        .tgdd-nav {
+            background: var(--tgdd-dark);
+            overflow: visible;
+            /* không được dùng overflow-x: auto ở đây */
+            position: relative;
+            z-index: 1100;
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: stretch;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+            white-space: nowrap;
+            /* Không dùng overflow: CSS spec không cho overflow-x:auto + overflow-y:visible cùng lúc */
+            /* Scroll được handle bằng JS nếu cần */
+        }
+
+        .nav-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-link-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 10px 14px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all .2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .nav-link-item:hover,
+        .nav-link-item.active {
+            color: var(--tgdd-yellow);
+            border-bottom-color: var(--tgdd-yellow);
+        }
+
+        .nav-link-item .bi {
+            font-size: 18px;
+        }
+
+        .nav-link-item.highlight {
+            color: var(--tgdd-yellow);
+        }
+
+        /* Dropdown nav - FIXED position (thoát khỏi mọi overflow ancestor) */
+        .nav-dropdown-wrap .dropdown-toggle::after {
+            display: none;
+        }
+
+        /* Override Bootstrap dropdown-menu để dùng fixed */
+        #navAccessoryMenu {
+            position: fixed !important;
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            border: none;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            min-width: 500px;
+            z-index: 9999 !important;
+            /* display kiểm soát bằng JS */
+        }
+
+        .dropdown-section-title {
+            font-size: 11px;
+            color: #888;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 8px;
+        }
+
+        .dropdown-grid-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: background .15s;
+        }
+
+        .dropdown-grid-item:hover {
+            background: #fff8e1;
+            color: #333;
+        }
+
+        .dropdown-grid-item .bi {
+            font-size: 18px;
+            color: var(--tgdd-orange);
+        }
+
+        .badge-new {
+            background: var(--tgdd-red);
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+
+        /* ===== PARTICLE CANVAS ===== */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* ===== BANNER ===== */
+        .banner-section {
+            background: #fff;
+            padding: 0;
+        }
+
+        .tgdd-banner {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            height: 180px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .banner-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--tgdd-yellow);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .banner-sub {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 6px;
+        }
+
+        .banner-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 212, 0, .15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        /* ===== QUICK CATEGORIES ===== */
+        .quick-cats {
+            background: #fff;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .quick-cat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all .2s;
+            cursor: pointer;
+        }
+
+        .quick-cat-item:hover {
+            background: #fff8e1;
+            color: var(--tgdd-dark);
+        }
+
+        .quick-cat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #fff3cd, #ffe8a0);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: transform .2s;
+        }
+
+        .quick-cat-item:hover .quick-cat-icon {
+            transform: scale(1.1);
+        }
+
+        /* ===== PROMOTION SECTION ===== */
+        .promo-section {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .promo-section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--tgdd-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .promo-section-title .fire {
+            font-size: 22px;
+        }
+
+        /* Promo tabs */
+        .promo-tab-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+            line-height: 1.3;
+        }
+
+        .promo-tab-btn.flash {
+            background: var(--tgdd-red);
+            color: #fff;
+        }
+
+        .promo-tab-btn.discount {
+            background: var(--tgdd-green);
+            color: #fff;
+        }
+
+        .promo-tab-btn.online {
+            background: var(--tgdd-orange);
+            color: #fff;
+        }
+
+        .promo-tab-btn:not(.tab-active) {
+            opacity: .55;
+            transform: scale(.96);
+        }
+
+        .promo-tab-btn.tab-active {
+            opacity: 1;
+            transform: scale(1);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Category filter pills */
+        .cat-pill {
+            padding: 6px 16px;
+            border: 2px solid #e0e0e0;
+            background: #fff;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            color: #555;
+        }
+
+        .cat-pill:hover,
+        .cat-pill.active {
+            border-color: var(--tgdd-yellow);
+            background: var(--tgdd-yellow);
+            color: var(--tgdd-dark);
+        }
+
+        /* Countdown */
+        .countdown-box {
+            background: var(--tgdd-dark);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+
+        .countdown-lbl {
+            font-size: 12px;
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        .time-block {
+            background: #333;
+            color: var(--tgdd-yellow);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 22px;
+            font-weight: 900;
+            min-width: 44px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .time-sep {
+            color: var(--tgdd-yellow);
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        /* Upcoming sessions */
+        .upcoming-slot {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 6px 10px;
+            text-align: center;
+            font-size: 11px;
+            color: #aaa;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .upcoming-slot:hover {
+            background: rgba(255, 212, 0, .12);
+        }
+
+        .upcoming-time {
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .page-hdr h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--tgdd-dark);
+        }
+
+        .btn-add-product {
+            background: linear-gradient(135deg, var(--tgdd-yellow), #ffb800);
+            color: var(--tgdd-dark);
+            border: none;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 10px rgba(255, 212, 0, .38);
+            transition: all .2s;
+        }
+
+        .btn-add-product:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 212, 0, .48);
+            color: var(--tgdd-dark);
+        }
+
+        /* ===== PRODUCT GRID ===== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 1200px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+        }
+
+        /* Product Card */
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1.5px solid #f0f0f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all .22s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.13);
+            border-color: var(--tgdd-yellow);
+        }
+
+        /* Product Image */
+        .prod-img-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            background: #fafafa;
+            overflow: hidden;
+        }
+
+        .prod-img-wrap img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 12px;
+            transition: transform .25s;
+        }
+
+        .product-card:hover .prod-img-wrap img {
+            transform: scale(1.05);
+        }
+
+        /* Badges on image */
+        .badge-id {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .badge-discount-img {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--tgdd-red);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            z-index: 2;
+        }
+
+        /* Product Body */
+        .prod-body {
+            padding: 10px 12px 4px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .prod-cat-tag {
+            display: inline-block;
+            background: #fff3e0;
+            color: var(--tgdd-orange);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            margin-bottom: 6px;
+        }
+
+        .prod-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a1a;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .prod-price {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--tgdd-red);
+            line-height: 1;
+        }
+
+        .prod-original-price {
+            font-size: 11px;
+            color: #aaa;
+            text-decoration: line-through;
+            margin-right: 4px;
+        }
+
+        /* Promo Stock Bar */
+        .promo-bar-wrap {
+            margin: 8px 12px 4px;
+        }
+
+        .promo-bar-track {
+            background: #f5f5f5;
+            border-radius: 20px;
+            height: 18px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+
+        .promo-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd400, #ff6600);
+            border-radius: 20px;
+            transition: width .4s;
+        }
+
+        .promo-bar-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .promo-bar-empty {
+            background: #f5f5f5;
+            border-radius: 20px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #bbb;
+            border: 1px solid #eee;
+        }
+
+        /* Product Description */
+        .prod-desc {
+            font-size: 11px;
+            color: #999;
+            padding: 0 12px 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Action buttons */
+        .prod-actions {
+            padding: 6px 10px 4px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .btn-edit-card {
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            background: #e3f2fd;
+            color: #1565c0;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-edit-card:hover {
+            background: #1565c0;
+            color: #fff;
+        }
+
+        .btn-del-card {
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            background: #ffebee;
+            color: #c62828;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-del-card:hover {
+            background: #c62828;
+            color: #fff;
+        }
+
+        /* Buy Now */
+        .btn-buy-now {
+            display: block;
+            width: calc(100% - 20px);
+            margin: 4px 10px 10px;
+            padding: 9px;
+            background: linear-gradient(135deg, #e8f4fd, #d6ecfb);
+            border: 1.5px solid #b3d7f5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--tgdd-blue);
+            transition: all .2s;
+            text-align: center;
+        }
+
+        .btn-buy-now:hover {
+            background: linear-gradient(135deg, var(--tgdd-blue), #1a6edb);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .btn-buy-now:disabled {
+            background: #f5f5f5;
+            color: #bbb;
+            border-color: #e0e0e0;
+            cursor: not-allowed;
+        }
+
+        /* ===== FOOTER ===== */
+        .tgdd-footer {
+            background: var(--tgdd-dark);
+            color: #ccc;
+            padding: 36px 0 20px;
+            margin-top: 40px;
+        }
+
+        .footer-brand {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--tgdd-yellow);
+            margin-bottom: 8px;
+        }
+
+        .footer-link {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .footer-link:hover {
+            color: var(--tgdd-yellow);
+        }
+
+        .footer-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #333;
+            margin-top: 24px;
+            padding-top: 16px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Toast */
+        .toast-container {
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== TOP HEADER ===== -->
+    <header class="tgdd-header">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="d-flex align-items-center gap-3">
+                <!-- Logo -->
+                <a href="/products" class="tgdd-logo">
+                    <div class="logo-circle">T</div>
+                    <div>
+                        <div class="logo-text">Thế Giới Di Động</div>
+                        <div class="logo-sub">Hệ thống bán lẻ #1 VN</div>
+                    </div>
+                </a>
+
+                <!-- Search -->
+                <div class="search-wrapper d-none d-md-block">
+                    <form class="tgdd-search" action="/products/search" method="get">
+                        <input type="text" name="keyword" placeholder="Bạn cần tìm gì? Điện thoại, Laptop, Phụ kiện...">
+                        <button type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="d-flex align-items-center ms-auto gap-1">
+                    <!-- Anonymous: Login Button -->
+                    <a th:href="@{/login}" class="header-action-btn d-none d-sm-flex" sec:authorize="isAnonymous()">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Đăng nhập</span>
+                    </a>
+
+                    <!-- Authenticated: User Dropdown -->
+                    <div class="dropdown" sec:authorize="isAuthenticated()">
+                        <button class="header-action-btn d-none d-sm-flex dropdown-toggle" type="button" 
+                                id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                            <span sec:authentication="name"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><h6 class="dropdown-header" sec:authentication="name"></h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/user/profile}"><i class="bi bi-person"></i> Hồ sơ</a></li>
+                            
+                            <!-- USER ONLY -->
+                            <li sec:authorize="hasRole('USER')"><a class="dropdown-item" th:href="@{/loyalty}"><i class="bi bi-star"></i> Điểm tích lũy</a></li>
+                            <li sec:authorize="hasRole('USER')"><a class="dropdown-item" th:href="@{/rewards}"><i class="bi bi-gift"></i> Đổi voucher</a></li>
+                            
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" th:action="@{/logout}" style="display:inline; width:100%;">
+                                    <button type="submit" class="dropdown-item" style="border:none; background:none; cursor:pointer; width:100%; text-align:left;">
+                                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <a href="/cart" class="header-action-btn">
+                        <div class="cart-badge">
+                            <i class="bi bi-cart3"></i>
+                            <span class="cart-count">0</span>
+                        </div>
+                        <span>Giỏ hàng</span>
+                    </a>
+                    <a href="#" class="header-action-btn d-none d-lg-flex">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Hồ Chí Minh</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="d-block d-md-none mt-2">
+                <form class="tgdd-search" action="/products/search" method="get">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm sản phẩm...">
+                    <button type="submit"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="tgdd-nav">
+        <div class="nav-inner">
+            <a href="/products?category=phone" class="nav-link-item">
+                <i class="bi bi-phone"></i>
+                <span>Điện thoại</span>
+            </a>
+            <a href="/products?category=laptop" class="nav-link-item">
+                <i class="bi bi-laptop"></i>
+                <span>Laptop</span>
+            </a>
+            <!-- Dropdown: Phụ kiện - custom JS dropdown, position:fixed để không bị overflow clip -->
+            <div class="nav-dropdown-wrap" id="accessoryNavWrap" onmouseleave="scheduleNavHide()">
+                <div class="nav-link-item" id="accessoryNavBtn" onmouseenter="showNavDropdown()">
+                    <i class="bi bi-headphones"></i>
+                    <span>Phụ kiện <i class="bi bi-chevron-down" style="font-size:10px;"></i></span>
+                </div>
+            </div>
+
+            <!-- Dropdown menu: nằm ở body-level, position:fixed bắt đầu hidden -->
+            <div id="navAccessoryMenu" style="display:none;" onmouseenter="clearNavHideTimer()"
+                onmouseleave="scheduleNavHide()">
+                <div class="row g-0">
+                    <div class="col-6">
+                        <div class="dropdown-section-title">Phụ kiện gaming</div>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-mouse"></i> Chuột gaming</a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-keyboard"></i> Bàn phím gaming</a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-headphones"></i> Tai nghe gaming</a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-controller"></i> Tay cầm chơi game</a>
+                    </div>
+                    <div class="col-6">
+                        <div class="dropdown-section-title">Phụ kiện khác</div>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-camera"></i> Máy chụp ảnh <span
+                                class="badge-new ms-1">MỚI</span></a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-battery-charging"></i> Pin, Sạc</a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-plug"></i> Phụ kiện ổ cắm</a>
+                        <a href="#" class="dropdown-grid-item"><i class="bi bi-watch"></i> Dây đeo đồng hồ</a>
+                    </div>
+                </div>
+            </div>
+            <a href="/products?category=tablet" class="nav-link-item">
+                <i class="bi bi-tablet"></i>
+                <span>Tablet</span>
+            </a>
+            <a href="/products?category=watch" class="nav-link-item">
+                <i class="bi bi-smartwatch"></i>
+                <span>Đồng hồ</span>
+            </a>
+            <a href="/products?category=smartwatch" class="nav-link-item">
+                <i class="bi bi-smartwatch"></i>
+                <span>Smartwatch</span>
+            </a>
+            <a href="/products?category=pc" class="nav-link-item">
+                <i class="bi bi-display"></i>
+                <span>PC, Máy in</span>
+            </a>
+            <a href="/loyalty" class="nav-link-item highlight" sec:authorize="isAnonymous() or hasRole('USER')">
+                <i class="bi bi-gift"></i>
+                <span>Tra cứu điểm</span>
+            </a>
+        </div>
+    </nav>
+
+
+    <!-- ===== MAIN CONTAINER ===== -->
+    <main class="container-fluid px-3 px-lg-4" style="max-width: 1300px; margin: 0 auto;">
+
+        <!-- Banner -->
+        <div class="my-3">
+            <div class="tgdd-banner">
+                <div class="banner-glow" style="top:-50px;left:-50px;"></div>
+                <div class="banner-glow" style="bottom:-50px;right:-50px;"></div>
+                <div class="banner-content">
+                    <div class="banner-title">🔥 FLASH SALE — GIÁ SỐC</div>
+                    <div class="banner-sub">Hàng ngàn sản phẩm giảm giá cực sâu — Chỉ trong hôm nay!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Category Icons -->
+        <div class="quick-cats mb-3 rounded-3 px-2">
+            <div class="d-flex gap-1 overflow-x-auto pb-1">
+                <a href="/products?category=phone" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">📱</div>
+                    <span>Điện thoại</span>
+                </a>
+                <a href="/products?category=laptop" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">💻</div>
+                    <span>Laptop</span>
+                </a>
+                <a href="/products?category=tablet" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">📲</div>
+                    <span>Tablet</span>
+                </a>
+                <a href="/products?category=watch" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">⌚</div>
+                    <span>Đồng hồ</span>
+                </a>
+                <a href="/products?category=accessory" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">🎧</div>
+                    <span>Phụ kiện</span>
+                </a>
+                <a href="/products?category=pc" class="quick-cat-item text-decoration-none">
+                    <div class="quick-cat-icon">🖥️</div>
+                    <span>PC & Máy in</span>
+                </a>
+                <a href="/loyalty" class="quick-cat-item text-decoration-none" sec:authorize="isAnonymous() or hasRole('USER')">
+                    <div class="quick-cat-icon">🎁</div>
+                    <span>Tra điểm</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- PROMOTION SECTION -->
+        <div class="promo-section mb-3">
+            <div class="d-flex align-items-center mb-3">
+                <div class="promo-section-title me-auto">
+                    <span class="fire">🔥</span> Khuyến mãi online
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-start">
+                <!-- Left: Promo tabs + category pills -->
+                <div class="col-12 col-lg-8">
+                    <!-- Promo Tabs -->
+                    <div class="d-flex gap-2 flex-wrap mb-3">
+                        <button class="promo-tab-btn flash tab-active" onclick="switchPromo('flash-sale', this)">
+                            ⚡ FLASH SALE
+                        </button>
+                        <button class="promo-tab-btn discount" onclick="switchPromo('discount-50', this)">
+                            📉 GIẢM ĐẾN 50%
+                        </button>
+                        <button class="promo-tab-btn online" onclick="switchPromo('online-only', this)">
+                            🌐 ONLINE ONLY
+                        </button>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="cat-pill active" onclick="switchCategory('all', this)">Tất cả</button>
+                        <button class="cat-pill" onclick="switchCategory('phone', this)">📱 Điện Thoại</button>
+                        <button class="cat-pill" onclick="switchCategory('laptop', this)">💻 Laptop</button>
+                        <button class="cat-pill" onclick="switchCategory('accessory', this)">🎧 Phụ Kiện</button>
+                        <button class="cat-pill" onclick="switchCategory('watch', this)">⌚ Đồng Hồ</button>
+                    </div>
+                </div>
+
+                <!-- Right: Countdown -->
+                <div class="col-12 col-lg-4">
+                    <div class="countdown-box">
+                        <div class="countdown-lbl mb-2"><i class="bi bi-alarm"></i> Chỉ còn:</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="time-block" id="hours">00</div>
+                            <div class="time-sep">:</div>
+                            <div class="time-block" id="minutes">00</div>
+                            <div class="time-sep">:</div>
+                            <div class="time-block" id="seconds">00</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="upcoming-slot">
+                                <div style="font-size:10px;color:#888;">Sắp diễn ra</div>
+                                <div class="upcoming-time">15:00</div>
+                            </div>
+                            <div class="upcoming-slot">
+                                <div style="font-size:10px;color:#888;">Sắp diễn ra</div>
+                                <div class="upcoming-time">18:00</div>
+                            </div>
+                            <div class="upcoming-slot">
+                                <div style="font-size:10px;color:#888;">Sắp diễn ra</div>
+                                <div class="upcoming-time">21:30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-hdr">
+            <h2><i class="bi bi-grid-3x3-gap me-2" style="color:var(--tgdd-yellow);"></i>Danh Sách Sản Phẩm</h2>
+            <a th:href="@{/products/add}" class="btn-add-product" sec:authorize="hasAnyAuthority('ADMIN', 'MANAGER')">
+                <i class="bi bi-plus-circle"></i> Thêm Sản Phẩm
+            </a>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="products-grid mb-4" id="productGrid">
+            <div class="product-card" th:each="product, iterStat : ${products}" th:attr="data-discount=${product.discount != null ? product.discount : 0},
+                      data-promo=${product.discount != null and product.discount >= 30 ? 'flash-sale' : 'discount-50'},
+                      data-category=${product.category.name}">
+
+                <!-- Clickable area -->
+                <a th:href="@{/products/edit/{id}(id=${product.id})}" style="text-decoration:none;color:inherit;">
+
+                    <!-- Image -->
+                    <div class="prod-img-wrap">
+                        <span class="badge-id" th:text="'#' + ${product.id}">#00</span>
+                        <span class="badge-discount-img" th:if="${product.discount != null and product.discount > 0}"
+                            th:text="'-' + ${product.discount} + '%'">-17%</span>
+                        <img th:if="${product.image != null}" th:src="@{/images/{img}(img=${product.image})}"
+                            th:alt="${product.name}" loading="lazy">
+                        <img th:unless="${product.image != null}"
+                            src="https://via.placeholder.com/300x300?text=No+Image" alt="No Image" loading="lazy">
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="prod-body">
+                        <span class="prod-cat-tag" th:text="${product.category.name}">Danh mục</span>
+                        <div class="prod-name" th:text="${product.name}">Tên sản phẩm</div>
+                        <!-- Price -->
+                        <div class="prod-price"
+                            th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</div>
+                        <div th:if="${product.discount != null and product.discount > 0}"
+                            class="d-flex align-items-center gap-1 mt-1">
+                            <span class="prod-original-price"
+                                th:text="${#numbers.formatDecimal(product.price / (1 - product.discount / 100.0), 0, 'COMMA', 0, 'POINT')} + '₫'">0₫</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Promo Stock Bar -->
+                <div class="promo-bar-wrap" th:if="${product.promoStock != null and product.promoStock > 0}">
+                    <div class="promo-bar-track">
+                        <div class="promo-bar-fill"
+                            th:style="'width:' + (${product.promoTotal != null and product.promoTotal > 0 ? (product.promoStock * 100 / product.promoTotal) : 0}) + '%'">
+                        </div>
+                        <div class="promo-bar-label">
+                            🔥 Còn <span th:text="${product.promoStock}">0</span>/<span
+                                th:text="${product.promoTotal}">0</span> suất
+                        </div>
+                    </div>
+                </div>
+                <div class="promo-bar-wrap" th:if="${product.promoStock == null or product.promoStock <= 0}">
+                    <div class="promo-bar-empty">Đã hết suất khuyến mãi</div>
+                </div>
+
+                <!-- Description -->
+                <p class="prod-desc" th:text="${product.description}">Mô tả sản phẩm</p>
+
+                <!-- Admin/Manager Buttons -->
+                <div class="prod-actions">
+                    <!-- ADMIN: Edit + Delete -->
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn-edit-card">
+                            <i class="bi bi-pencil-square"></i> Sửa
+                        </a>
+                        <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn-del-card"
+                            onclick="return confirm('Xóa sản phẩm này?')">
+                            <i class="bi bi-trash3"></i> Xóa
+                        </a>
+                    </div>
+
+                    <!-- MANAGER: Edit only (no Delete) -->
+                    <div sec:authorize="hasRole('MANAGER')">
+                        <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn-edit-card" style="width: 100%; text-align: center;">
+                            <i class="bi bi-pencil-square"></i> Sửa
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Add to Cart (USER only) -->
+                <form th:action="@{/cart/add}" method="post" sec:authorize="hasRole('USER')">
+                    <input type="hidden" th:value="${product.id}" name="productId" />
+                    <input type="hidden" name="quantity" value="1" />
+
+                    <button type="submit" class="btn-buy-now"
+                        th:if="${product.promoStock != null and product.promoStock > 0}">
+                        <i class="bi bi-bag-plus"></i> Mua ngay
+                    </button>
+                    <button type="button" class="btn-buy-now"
+                        th:if="${product.promoStock == null or product.promoStock <= 0}" disabled>
+                        Hết suất khuyến mãi
+                    </button>
+                </form>
+
+                <!-- Buy Now (ANONYMOUS - redirect to login) -->
+                <div sec:authorize="isAnonymous()">
+                    <a th:href="@{/login}" class="btn-buy-now"
+                        th:if="${product.promoStock != null and product.promoStock > 0}"
+                        style="display: inline-block; width: calc(100% - 20px); text-decoration: none;">
+                        <i class="bi bi-bag-plus"></i> Mua ngay
+                    </a>
+                    <button type="button" class="btn-buy-now"
+                        th:if="${product.promoStock == null or product.promoStock <= 0}" disabled>
+                        Hết suất khuyến mãi
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="tgdd-footer">
+        <div class="container-fluid px-4" style="max-width:1300px;margin:0 auto;">
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="footer-brand">🔶 Thế Giới Di Động</div>
+                    <p style="font-size:13px;color:#888;line-height:1.7;">
+                        Hệ thống bán lẻ điện thoại & thiết bị điện tử hàng đầu Việt Nam.<br>
+                        Hơn 1.000 cửa hàng trên toàn quốc.
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="#" style="color:#ffd400;font-size:20px;"><i class="bi bi-facebook"></i></a>
+                        <a href="#" style="color:#ffd400;font-size:20px;"><i class="bi bi-youtube"></i></a>
+                        <a href="#" style="color:#ffd400;font-size:20px;"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="footer-title">Sản phẩm</div>
+                    <a href="/products?category=phone" class="footer-link">Điện thoại</a>
+                    <a href="/products?category=laptop" class="footer-link">Laptop</a>
+                    <a href="/products?category=tablet" class="footer-link">Tablet</a>
+                    <a href="/products?category=watch" class="footer-link">Đồng hồ</a>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="footer-title">Hỗ trợ</div>
+                    <a href="#" class="footer-link">Tra cứu đơn hàng</a>
+                    <a href="#" class="footer-link">Chính sách bảo hành</a>
+                    <a href="#" class="footer-link">Trả góp 0%</a>
+                    <a href="/loyalty" class="footer-link" sec:authorize="isAnonymous() or hasRole('USER')">Tra cứu điểm</a>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="footer-title">Liên hệ & Hotline</div>
+                    <p style="font-size:13px;color:#888;">
+                        <i class="bi bi-telephone-fill" style="color:var(--tgdd-yellow);"></i>&nbsp;
+                        <strong style="color:#fff;font-size:16px;">1800.1060</strong> (miễn phí)<br>
+                        <i class="bi bi-clock" style="color:var(--tgdd-yellow);"></i>&nbsp;
+                        7:30 – 22:00 mỗi ngày<br>
+                        <i class="bi bi-envelope" style="color:var(--tgdd-yellow);"></i>&nbsp;
+                        hotro@tgdd.vn
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom text-center">
+                © 2024 Thế Giới Di Động. Bản quyền thuộc về CTCP Thế Giới Di Động.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /* ===== Countdown Timer ===== */
+        function updateCountdown() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0);
+            const diff = midnight - now;
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            document.getElementById('hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* ===== Filter Logic ===== */
+        let currentPromo = 'flash-sale';
+        let currentCategory = 'all';
+
+        function switchPromo(promo, btn) {
+            currentPromo = promo;
+            document.querySelectorAll('.promo-tab-btn').forEach(b => b.classList.remove('tab-active'));
+            btn.classList.add('tab-active');
+            applyFilters();
+        }
+
+        function switchCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const cards = Array.from(document.querySelectorAll('.product-card'));
+            cards.forEach(card => {
+                const cat = (card.dataset.category || '').toLowerCase();
+                const disc = parseInt(card.dataset.discount) || 0;
+                let show = true;
+
+                if (currentPromo === 'discount-50') show = disc > 0;
+                if (currentCategory !== 'all') show = show && cat.includes(currentCategory.toLowerCase());
+
+                card.style.display = show ? '' : 'none';
+            });
+
+            if (currentPromo === 'discount-50') {
+                const grid = document.getElementById('productGrid');
+                cards
+                    .filter(c => c.style.display !== 'none')
+                    .sort((a, b) => parseInt(b.dataset.discount) - parseInt(a.dataset.discount))
+                    .forEach(c => grid.appendChild(c));
+            }
+        }
+
+        applyFilters();
+
+        /* ===== Custom Fixed Dropdown cho Phụ kiện =====
+         * Dùng position:fixed để thoát khỏi overflow-clip của ancestor
+         * Tính toán tọa độ bằng getBoundingClientRect()
+         * ================================================ */
+        (function () {
+            const btn = document.getElementById('accessoryNavBtn');
+            const menu = document.getElementById('navAccessoryMenu');
+            const wrap = document.getElementById('accessoryNavWrap');
+            let hideTimer = null;
+
+            if (!btn || !menu) return;
+
+            /**
+             * Tính vị trí & hiển thị menu dropdown
+             */
+            function showNavDropdown() {
+                clearTimeout(hideTimer);
+                const rect = wrap.getBoundingClientRect();
+                menu.style.top = rect.bottom + 'px';
+                menu.style.left = rect.left + 'px';
+                menu.style.display = 'block';
+            }
+
+            /**
+             * Ẩn dropdown sau 150ms (debounce chống flicker)
+             */
+            function scheduleNavHide() {
+                hideTimer = setTimeout(function () {
+                    menu.style.display = 'none';
+                }, 150);
+            }
+
+            /** Hủy ẩn (khi di chuột sang menu) */
+            function clearNavHideTimer() {
+                clearTimeout(hideTimer);
+            }
+
+            // Gắn event
+            btn.addEventListener('mouseenter', showNavDropdown);
+            btn.addEventListener('mouseleave', scheduleNavHide);
+            menu.addEventListener('mouseenter', clearNavHideTimer);
+            menu.addEventListener('mouseleave', scheduleNavHide);
+
+            // Đóng khi click bên ngoài
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target) && !menu.contains(e.target)) {
+                    menu.style.display = 'none';
+                }
+            });
+
+            // Đóng khi nhấn Escape
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') menu.style.display = 'none';
+            });
+
+            // Expose ra window để inline handler dùng được
+            window.showNavDropdown = showNavDropdown;
+            window.scheduleNavHide = scheduleNavHide;
+            window.clearNavHideTimer = clearNavHideTimer;
+        })();
+    </script>
+
+    <!-- ===== PARTICLE / HOA RƠI EFFECT ===== -->
+    <canvas id="particleCanvas"></canvas>
+    <script>
+        /* =====================================================
+         * Hiệu ứng hoa anh đào rơi (Particle System)
+         * Sử dụng Canvas 2D, không ảnh hưởng đến layout
+         * ===================================================== */
+        (function () {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Cài đặt hạt
+            const PETAL_COUNT = 55;
+            const COLORS = ['#ffb7c5', '#ff85a1', '#ffd6e0', '#ffc2d4', '#ff69b4', '#fff0f3', '#c92b27', '#ffd400'];
+            const SHAPES = ['cherry', 'heart', 'star'];
+
+            let petals = [];
+            let W = 0, H = 0;
+
+            /** Resize canvas theo viewport */
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            /** @typedef {{ x, y, r, speed, drift, rot, rotSpeed, opacity, color, shape }} Petal */
+            function createPetal(fresh = false) {
+                return {
+                    x: Math.random() * W,
+                    y: fresh ? -20 : Math.random() * H,
+                    r: Math.random() * 7 + 4,          // bán kính 4-11px
+                    speed: Math.random() * 1.2 + 0.5,      // tốc độ rơi
+                    drift: (Math.random() - 0.5) * 0.6,    // lắc ngang
+                    rot: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.04,
+                    opacity: Math.random() * 0.55 + 0.3,
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+                    sway: 0,
+                    swayRate: Math.random() * 0.02 + 0.005,
+                };
+            }
+
+            // Khởi tạo hoa ban đầu
+            for (let i = 0; i < PETAL_COUNT; i++) petals.push(createPetal(false));
+
+            /** Vẽ cánh hoa hình tim */
+            function drawHeart(ctx, x, y, r) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + r * 0.3);
+                ctx.bezierCurveTo(x - r * 1.1, y - r * 0.6, x - r * 2, y + r * 0.4, x, y + r * 1.3);
+                ctx.bezierCurveTo(x + r * 2, y + r * 0.4, x + r * 1.1, y - r * 0.6, x, y + r * 0.3);
+                ctx.fill();
+            }
+
+            /** Vẽ cánh hoa anh đào đơn giản */
+            function drawCherry(ctx, x, y, r) {
+                ctx.beginPath();
+                ctx.ellipse(x, y, r * 1.3, r * 0.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // nhụy nhỏ
+                ctx.beginPath();
+                ctx.arc(x, y, r * 0.25, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.fill();
+            }
+
+            /** Vẽ ngôi sao 5 cánh */
+            function drawStar(ctx, cx, cy, r) {
+                const spikes = 5;
+                const outerR = r;
+                const innerR = r * 0.45;
+                let rot = (Math.PI / 2) * 3;
+                const step = Math.PI / spikes;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerR);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+                    rot += step;
+                    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerR);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            /** Vẽ toàn bộ canvas */
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                petals.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fillStyle = p.color;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+
+                    if (p.shape === 'heart') {
+                        drawHeart(ctx, 0, 0, p.r);
+                    } else if (p.shape === 'star') {
+                        ctx.fillStyle = p.color;
+                        drawStar(ctx, 0, 0, p.r);
+                    } else {
+                        drawCherry(ctx, 0, 0, p.r);
+                    }
+
+                    ctx.restore();
+
+                    // Cập nhật vị trí
+                    p.sway += p.swayRate;
+                    p.x += p.drift + Math.sin(p.sway) * 0.8;
+                    p.y += p.speed;
+                    p.rot += p.rotSpeed;
+
+                    // Reset nếu ra ngoài màn hình
+                    if (p.y > H + 20 || p.x < -30 || p.x > W + 30) {
+                        Object.assign(p, createPetal(true));
+                        p.x = Math.random() * W;
+                    }
+                });
+
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+        })();
+    </script>
+
+</body>
+
+</html>

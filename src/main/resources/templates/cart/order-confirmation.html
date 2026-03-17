@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Xác nhận đơn hàng - TheGioiDidong.com</title>
+    <link rel="stylesheet" th:href="@{/css/products.css}">
+    <style>
+        .confirmation-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .confirmation-header {
+            background-color: #ffd400;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .confirmation-header h1 {
+            font-size: 24px;
+            color: #333;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .success-alert {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .success-alert-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .order-details-card {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+
+        .order-info {
+            margin-bottom: 20px;
+        }
+
+        .order-info-item {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .order-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-info-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            min-width: 150px;
+        }
+
+        .order-info-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .order-items-list {
+            margin-top: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            margin-right: 10px;
+        }
+
+        .order-item-quantity {
+            font-size: 14px;
+            color: #666;
+            margin-right: 15px;
+            min-width: 80px;
+        }
+
+        .order-item-price {
+            font-size: 14px;
+            font-weight: bold;
+            color: #d12c1f;
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0 0 0;
+            margin-top: 20px;
+            border-top: 2px solid #f1f1f1;
+        }
+
+        .order-total-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .order-total-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d12c1f;
+        }
+
+        .loyalty-points {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            margin-top: 15px;
+            background-color: #fff5f5;
+            border: 2px solid #d12c1f;
+            border-radius: 8px;
+        }
+
+        .loyalty-points-label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loyalty-points-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d12c1f;
+        }
+
+        .btn-continue-shopping {
+            background-color: #ffd400;
+            color: #333;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .btn-continue-shopping:hover {
+            background-color: #ffca00;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .order-item-quantity,
+            .order-item-price {
+                margin-top: 5px;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section layout:fragment="content">
+        <!-- TGDD Header -->
+        <div class="tgdd-header">
+            <div class="header-container">
+                <!-- Logo -->
+                <a href="/" class="tgdd-logo">
+                    <span
+                        style="background-color: #000; color: #ffd400; padding: 8px 12px; border-radius: 50%; font-weight: bold; font-size: 16px;">T</span>
+                    <span style="margin-left: 8px;">thegioididong.com</span>
+                </a>
+
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <form class="search-box" action="/products/search" method="get">
+                        <input type="text" name="keyword" class="search-input" placeholder="Bạn cần tìm gì...">
+                        <button type="submit" class="search-button">🔍</button>
+                    </form>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <a href="/account/login" class="header-link">
+                        <span class="header-icon">👤</span>
+                        <span>Đăng nhập</span>
+                    </a>
+                    <a href="/cart" class="header-link">
+                        <span class="header-icon">🛒</span>
+                        <span>Giỏ hàng</span>
+                    </a>
+                    <a href="/locations" class="header-link">
+                        <span class="header-icon">📍</span>
+                        <span>Hồ Chí Minh</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="tgdd-nav">
+            <div class="nav-container">
+                <a href="/products?category=phone" class="nav-item">
+                    <span class="nav-icon">📱</span>
+                    Điện thoại
+                </a>
+                <a href="/products?category=laptop" class="nav-item">
+                    <span class="nav-icon">💻</span>
+                    Laptop
+                </a>
+                <a href="/products?category=tablet" class="nav-item">
+                    <span class="nav-icon">📲</span>
+                    Tablet
+                </a>
+                <a href="/products?category=watch" class="nav-item">
+                    <span class="nav-icon">⌚</span>
+                    Đồng hồ
+                </a>
+                <a href="/products" class="nav-item">
+                    <span class="nav-icon">🛍️</span>
+                    Tất cả sản phẩm
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Confirmation Content -->
+        <div class="confirmation-container">
+            <!-- Page Header -->
+            <div class="confirmation-header">
+                <h1>✅ Xác nhận đơn hàng</h1>
+            </div>
+
+            <!-- Success Alert -->
+            <div class="success-alert">
+                <span class="success-alert-icon">✅</span>
+                <span>Đặt hàng thành công!</span>
+            </div>
+
+            <!-- Order Details Card -->
+            <div class="order-details-card">
+                <h2 class="card-title">Thông tin đơn hàng</h2>
+
+                <!-- Order Information -->
+                <div class="order-info">
+                    <div class="order-info-item">
+                        <span class="order-info-label">Mã đơn hàng:</span>
+                        <span class="order-info-value" th:text="${order.id}">12345</span>
+                    </div>
+                    <div class="order-info-item">
+                        <span class="order-info-label">Tên khách hàng:</span>
+                        <span class="order-info-value" th:text="${order.customerName}">Nguyễn Văn A</span>
+                    </div>
+                </div>
+
+                <!-- Order Items List -->
+                <div class="order-items-list">
+                    <h3 class="card-title">Chi tiết sản phẩm</h3>
+                    <div th:each="detail : ${order.orderDetails}" class="order-item">
+                        <div class="order-item-name" th:text="${detail.product.name}">Tên sản phẩm</div>
+                        <div class="order-item-quantity">
+                            <span>Số lượng: </span>
+                            <span th:text="${detail.quantity}">1</span>
+                        </div>
+                        <div class="order-item-price"
+                            th:text="${#numbers.formatDecimal(detail.product.price * (1 - (detail.product.discount != null ? detail.product.discount : 0) / 100.0) * detail.quantity, 0, 'COMMA', 0, 'POINT')} + '₫'">
+                            0₫
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Amount -->
+                <div class="order-total">
+                    <span class="order-total-label">Tổng tiền:</span>
+                    <span class="order-total-value"
+                        th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')} + '₫'">
+                        0₫
+                    </span>
+                </div>
+
+                <!-- Loyalty Points -->
+                <div class="loyalty-points">
+                    <span class="loyalty-points-label">Điểm tích lũy Quà Tặng VIP:</span>
+                    <span class="loyalty-points-value"
+                        th:text="${#numbers.formatDecimal(earnedPoints, 0, 'COMMA', 0, 'POINT')} + ' điểm'">
+                        0 điểm
+                    </span>
+                </div>
+
+                <!-- Continue Shopping Button -->
+                <div style="text-align: center;">
+                    <a th:href="@{/products}" class="btn-continue-shopping">
+                        🛍️ Tiếp tục mua hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+/* Custom styles for SinhVien pages */
+:root{
+  --primary:#0069ff;
+  --muted:#6c757d;
+}
+body{
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.card{ border-radius:12px }
+.btn-primary{ background: linear-gradient(90deg,var(--primary),#0056e6); border: none; box-shadow:0 6px 18px rgba(2,6,23,0.08)}
+h2.card-title{ font-weight:600 }
+.table th, .table td{ vertical-align:middle }
+.footer-note{ font-size:0.9rem; color:var(--muted) }
+/* small responsive tweak */
+@media (max-width:575px){ .card{ padding:0.6rem } }

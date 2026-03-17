@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Điểm tích lũy và đổi voucher</title>
+    <style>
+        .rewards-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 15px;
+        }
+        
+        .points-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 40px;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .points-hero .points-display {
+            font-size: 60px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        
+        .points-hero .points-label {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .redemption-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .redemption-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .redemption-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .redemption-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .redemption-card .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .redemption-card .title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+        
+        .redemption-card .points-needed {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .redemption-card .voucher-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+        
+        .redemption-card .btn-redeem {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .redemption-card .btn-redeem:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .redemption-card .btn-redeem:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .vouchers-section {
+            margin-top: 40px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .vouchers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .voucher-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid;
+            text-align: center;
+        }
+        
+        .voucher-item.unused {
+            border-left-color: #27ae60;
+        }
+        
+        .voucher-item.used {
+            border-left-color: #95a5a6;
+            opacity: 0.7;
+        }
+        
+        .voucher-item .amount {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+        
+        .voucher-item .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .voucher-item .status.unused {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .voucher-item .status.used {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .voucher-item .date {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .alert-container {
+            margin-bottom: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="rewards-container">
+            <!-- Alert Messages -->
+            <div class="alert-container">
+                <th:block th:if="${success}">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle"></i> <strong>Thành công!</strong> <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </th:block>
+                
+                <th:block th:if="${error}">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle"></i> <strong>Lỗi!</strong> <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </th:block>
+            </div>
+            
+            <!-- Points Hero -->
+            <div class="points-hero">
+                <div class="points-display" th:text="${currentPoints}"></div>
+                <div class="points-label">Điểm tích lũy của bạn</div>
+            </div>
+            
+            <!-- Redemption Cards -->
+            <div class="redemption-cards">
+                <!-- Card 1: 50K -->
+                <div class="redemption-card" th:classappend="${currentPoints >= pointsFor50k} ? '' : 'disabled'">
+                    <div class="icon">🎁</div>
+                    <div class="title">Voucher 50K</div>
+                    <div class="points-needed" th:text="'Cần: ' + ${pointsFor50k} + ' điểm'"></div>
+                    <div class="voucher-value">
+                        <span th:text="'₫' + ${#numbers.formatInteger(price50k, 1, 'DEFAULT')}"></span>
+                    </div>
+                    <form method="post" th:action="@{/rewards/redeem-50k}" style="margin: 0;">
+                        <button type="submit" class="btn-redeem" 
+                                th:disabled="${currentPoints < pointsFor50k}"
+                                th:text="${currentPoints >= pointsFor50k} ? 'Đổi ngay' : 'Thiếu điểm'">
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Card 2: 100K -->
+                <div class="redemption-card" th:classappend="${currentPoints >= pointsFor100k} ? '' : 'disabled'">
+                    <div class="icon">🎊</div>
+                    <div class="title">Voucher 100K</div>
+                    <div class="points-needed" th:text="'Cần: ' + ${pointsFor100k} + ' điểm'"></div>
+                    <div class="voucher-value">
+                        <span th:text="'₫' + ${#numbers.formatInteger(price100k, 1, 'DEFAULT')}"></span>
+                    </div>
+                    <form method="post" th:action="@{/rewards/redeem-100k}" style="margin: 0;">
+                        <button type="submit" class="btn-redeem" 
+                                th:disabled="${currentPoints < pointsFor100k}"
+                                th:text="${currentPoints >= pointsFor100k} ? 'Đổi ngay' : 'Thiếu điểm'">
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Unused Vouchers -->
+            <div class="vouchers-section" th:if="${!unusedVouchers.isEmpty()}">
+                <div class="section-title">
+                    <i class="bi bi-ticket-perforated"></i> Voucher chưa dùng
+                    <span class="badge bg-success" th:text="${unusedVouchers.size()}"></span>
+                </div>
+                
+                <div class="vouchers-grid">
+                    <div class="voucher-item unused" th:each="voucher : ${unusedVouchers}">
+                        <div class="amount" th:text="'₫' + ${#numbers.formatInteger(voucher.discountAmount, 1, 'DEFAULT')}"></div>
+                        <div class="status unused">Có thể dùng</div>
+                        <div class="date">
+                            Tạo: <span th:text="${#temporals.format(voucher.createdAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Used Vouchers -->
+            <div class="vouchers-section" th:if="${!usedVouchers.isEmpty()}">
+                <div class="section-title">
+                    <i class="bi bi-check-circle"></i> Voucher đã dùng
+                    <span class="badge bg-secondary" th:text="${usedVouchers.size()}"></span>
+                </div>
+                
+                <div class="vouchers-grid">
+                    <div class="voucher-item used" th:each="voucher : ${usedVouchers}">
+                        <div class="amount" th:text="'₫' + ${#numbers.formatInteger(voucher.discountAmount, 1, 'DEFAULT')}"></div>
+                        <div class="status used">Đã dùng</div>
+                        <div class="date">
+                            Dùng: <span th:text="${#temporals.format(voucher.usedAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Empty State -->
+            <div th:if="${unusedVouchers.isEmpty() && usedVouchers.isEmpty()}" class="empty-state">
+                <div class="icon">📭</div>
+                <h4>Bạn chưa có voucher nào</h4>
+                <p>Hãy đổi điểm tích lũy của bạn thành voucher để được giảm giá!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
